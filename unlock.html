@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <!-- Offline page: no network at all. The file is decrypted in this tab and never leaves it. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>Unlock cookie file → Cookie-Editor</title>
+    <style>
+      body {
+        max-width: 560px;
+        margin: 32px auto;
+        padding: 0 16px;
+        font:
+          15px/1.5 system-ui,
+          Segoe UI,
+          sans-serif;
+        background: #faf6ee;
+        color: #1d1b18;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 4px;
+      }
+      .sub {
+        color: #666;
+        margin: 0 0 18px;
+      }
+      .drop {
+        display: block;
+        padding: 26px;
+        border: 2px dashed #cbbfa9;
+        border-radius: 10px;
+        text-align: center;
+        background: #fff;
+        cursor: pointer;
+        color: #555;
+      }
+      .drop.over {
+        border-color: #b4532a;
+        background: #fff7f1;
+      }
+      input[type="text"] {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 10px;
+        margin-top: 12px;
+        border: 1px solid #cbbfa9;
+        border-radius: 8px;
+        font-size: 15px;
+      }
+      button {
+        width: 100%;
+        margin-top: 12px;
+        padding: 11px;
+        border: 0;
+        border-radius: 8px;
+        background: #b4532a;
+        color: #fff;
+        font-weight: 600;
+        font-size: 15px;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button.alt {
+        background: #1d1b18;
+      }
+      .info {
+        margin-top: 12px;
+        padding: 10px;
+        border: 1px solid #e6dcc8;
+        border-radius: 8px;
+        background: #fff;
+        white-space: pre-line;
+      }
+      .msg {
+        margin-top: 10px;
+        min-height: 20px;
+      }
+      .err {
+        color: #a11;
+      }
+      .ok {
+        color: #176b2c;
+      }
+      ol {
+        padding-left: 20px;
+      }
+      li {
+        margin: 4px 0;
+      }
+      a {
+        color: #b4532a;
+      }
+      #done {
+        margin-top: 16px;
+        padding: 14px;
+        border: 1px solid #176b2c;
+        border-radius: 10px;
+        background: #eef7ef;
+      }
+      textarea {
+        width: 100%;
+        height: 90px;
+        margin-top: 8px;
+        font:
+          12px ui-monospace,
+          Consolas,
+          monospace;
+        box-sizing: border-box;
+      }
+      .foot {
+        font-size: 12px;
+        color: #777;
+        margin-top: 22px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Unlock cookie file</h1>
+    <p class="sub">
+      For a <b>.skcookie</b> file from Skynet Cookie Export. You get the cookies
+      ready to paste into <b>Cookie-Editor</b>.
+    </p>
+
+    <label id="drop" class="drop" for="file"
+      >Drop the .skcookie file here, or click to choose
+      <input id="file" type="file" accept=".skcookie" hidden />
+    </label>
+    <div id="info" class="info" hidden></div>
+    <input
+      id="pw"
+      type="text"
+      placeholder="Password"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <button id="go" disabled>Unlock + copy for Cookie-Editor</button>
+    <div id="msg" class="msg"></div>
+
+    <div id="done" hidden>
+      <b>Copied. Now in Chrome:</b>
+      <ol>
+        <li>
+          Open <a id="site" target="_blank" rel="noopener noreferrer"></a> (stay
+          on that tab).
+        </li>
+        <li>Click <b>Cookie-Editor</b> → <b>Import</b> (bottom bar).</li>
+        <li>Ctrl+V into the box → <b>Import</b>.</li>
+        <li>Reload the page (F5). You're logged in.</li>
+      </ol>
+      <button id="copy" class="alt">Copy again</button>
+      <details>
+        <summary style="cursor: pointer; margin-top: 10px">
+          Show the text (if copy didn't work)
+        </summary>
+        <textarea id="out" readonly></textarea>
+      </details>
+      <button id="clear" class="alt">Clear from this page</button>
+    </div>
+
+    <p class="foot">
+      Works offline. Nothing is uploaded: the file is decrypted inside this tab
+      (AES-256-GCM, PBKDF2). Close the tab when done. Anyone with the file +
+      password is logged in as you.
+    </p>
+
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      let file = null,
+        json = "";
+      const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+      const utf8 = (b) => new TextDecoder().decode(b);
+      function msg(t, k) {
+        $("msg").textContent = t;
+        $("msg").className = "msg " + (k || "");
+      }
+
+      function parse(text) {
+        let env, h;
+        try {
+          env = JSON.parse(text);
+          h = JSON.parse(utf8(unb64(env.h)));
+        } catch {
+          throw new Error("Not a .skcookie file.");
+        }
+        if (
+          h.format !== "skynet-cookie-export" ||
+          h.v !== 1 ||
+          h.cipher !== "AES-256-GCM"
+        )
+          throw new Error("Unsupported .skcookie version.");
+        if (!(h.iter >= 100000 && h.iter <= 5000000))
+          throw new Error("Bad file (key settings).");
+        h.domain = String(h.domain || "")
+          .toLowerCase()
+          .replace(/^\./, "");
+        if (!/^[a-z0-9.-]+\.[a-z0-9-]+$/.test(h.domain))
+          throw new Error("Bad file (site name).");
+        return { hB64: env.h, h, ct: env.ct };
+      }
+
+      async function decrypt(f, pw) {
+        const enc = new TextEncoder();
+        const base = await crypto.subtle.importKey(
+          "raw",
+          enc.encode(pw),
+          "PBKDF2",
+          false,
+          ["deriveKey"],
+        );
+        const key = await crypto.subtle.deriveKey(
+          {
+            name: "PBKDF2",
+            hash: "SHA-256",
+            salt: unb64(f.h.salt),
+            iterations: f.h.iter,
+          },
+          base,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["decrypt"],
+        );
+        try {
+          const pt = await crypto.subtle.decrypt(
+            {
+              name: "AES-GCM",
+              iv: unb64(f.h.iv),
+              additionalData: enc.encode(f.hB64),
+            },
+            key,
+            unb64(f.ct),
+          );
+          return JSON.parse(utf8(new Uint8Array(pt)));
+        } catch {
+          throw new Error("Wrong password (or the file was changed).");
+        }
+      }
+
+      async function load(fo) {
+        msg("");
+        $("done").hidden = true;
+        $("go").disabled = true;
+        if (!fo) return;
+        if (fo.size > 5000000)
+          return msg("File too big for a cookie file.", "err");
+        try {
+          file = parse(await fo.text());
+        } catch (e) {
+          file = null;
+          $("info").hidden = true;
+          return msg(e.message, "err");
+        }
+        const h = file.h;
+        $("info").textContent =
+          `${fo.name}\nSite: ${h.host || h.domain} · ${h.count} cookies · made ${h.created ? new Date(h.created).toLocaleString() : "?"}`;
+        $("info").hidden = false;
+        $("go").disabled = false;
+        $("pw").focus();
+      }
+
+      async function copy() {
+        // Old-style copy first: works without clipboard permission, even after the slow key step.
+        const t = document.createElement("textarea");
+        t.value = json; t.setAttribute("readonly", "");
+        t.style.position = "fixed"; t.style.left = "-9999px";
+        document.body.appendChild(t); t.select();
+        let done = false;
+        try { done = document.execCommand("copy"); } catch {}
+        t.value = ""; t.remove();
+        if (done) { msg("Copied for Cookie-Editor.", "ok"); return true; }
+        try {
+          await navigator.clipboard.writeText(json);
+          msg("Copied for Cookie-Editor.", "ok");
+          return true;
+        } catch {
+          $("out").parentElement.open = true;
+          $("out").select();
+          msg(
+            "Copy blocked by the browser: press Ctrl+C now (text is selected).",
+            "err",
+          );
+          return false;
+        }
+      }
+
+      async function go() {
+        if (!file) return;
+        const pw = $("pw").value;
+        if (!pw) return msg("Type the password.", "err");
+        $("go").disabled = true;
+        msg("Unlocking…");
+        try {
+          const d = file.h.domain,
+            now = Date.now() / 1000;
+          const all = await decrypt(file, pw);
+          if (!Array.isArray(all)) throw new Error("File has no cookie list.");
+          const live = all.filter(
+            (c) =>
+              c &&
+              c.name &&
+              String(c.domain || "")
+                .toLowerCase()
+                .replace(/^\./, "")
+                .endsWith(d) &&
+              (c.session || !c.expirationDate || c.expirationDate > now),
+          );
+          if (!live.length)
+            throw new Error(
+              "All cookies in this file have expired. Export a fresh one.",
+            );
+          // Cookie-Editor's own export shape.
+          json = JSON.stringify(
+            live.map((c) => ({
+              domain: c.domain,
+              expirationDate: c.session ? undefined : c.expirationDate,
+              hostOnly: !!c.hostOnly,
+              httpOnly: !!c.httpOnly,
+              name: c.name,
+              path: c.path || "/",
+              sameSite: c.sameSite || "unspecified",
+              secure: !!c.secure,
+              session: !!c.session,
+              storeId: null,
+              value: String(c.value ?? ""),
+            })),
+            null,
+            2,
+          );
+          $("out").value = json;
+          const host =
+            file.h.host && String(file.h.host).endsWith(d) ? file.h.host : d;
+          $("site").href = `https://${host}/`;
+          $("site").textContent = host;
+          $("done").hidden = false;
+          $("pw").value = "";
+          await copy();
+          msg(
+            `Unlocked ${live.length} cookies for ${d}. Copied. Follow the 4 steps below.`,
+            "ok",
+          );
+        } catch (e) {
+          msg(e.message, "err");
+        } finally {
+          $("go").disabled = !file;
+        }
+      }
+
+      $("file").addEventListener("change", (e) => load(e.target.files[0]));
+      const drop = $("drop");
+      drop.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        drop.classList.add("over");
+      });
+      drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+      drop.addEventListener("drop", (e) => {
+        e.preventDefault();
+        drop.classList.remove("over");
+        load(e.dataTransfer.files[0]);
+      });
+      window.addEventListener("dragover", (e) => e.preventDefault());
+      window.addEventListener("drop", (e) => e.preventDefault());
+      $("go").addEventListener("click", go);
+      $("pw").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") go();
+      });
+      $("copy").addEventListener("click", copy);
+      $("clear").addEventListener("click", () => {
+        json = "";
+        $("out").value = "";
+        $("done").hidden = true;
+        msg("Cleared.", "ok");
+        navigator.clipboard.writeText(" ").catch(() => {});
+      });
+    </script>
+  </body>
+</html>

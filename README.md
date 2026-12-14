@@ -3,6 +3,16 @@
 Move a website login from one of your laptops to another. The login travels as a small encrypted file
 (AES-256-GCM, password-based). Without the password, the file is useless.
 
+## Other laptop only has Cookie-Editor? No install needed
+
+1. This laptop: extension → **Encrypted file (share)** → password → **Save file**. Send the file over.
+2. Other laptop: open **https://waseemnasir2k26.github.io/skynetlabs-cookie-share/unlock.html**
+   → drop the file → type the password → **Unlock + copy for Cookie-Editor**.
+3. Open the website (the page links it) → **Cookie-Editor → Import** → Ctrl+V → **Import** → press F5.
+
+The unlock page works offline and sends nothing anywhere (no network allowed by its security policy).
+Also in the zip as `unlock.html`: double-click it, same thing.
+
 ## No Claude Code / no git? Use the download
 
 1. Download: https://github.com/waseemnasir2k26/skynetlabs-cookie-share/releases/latest/download/skynetlabs-cookie-share.zip

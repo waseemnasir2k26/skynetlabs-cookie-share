@@ -16,6 +16,10 @@ Chrome extension in `extension/` + one script `cookie-share.ps1` (Windows PowerS
   Then tell the user: type the password in the Chrome tab that opened → Enter → click Allow if asked.
 - **"update"** → `git pull`, then `install` again (copies new files), then the user clicks Reload on chrome://extensions.
 
+- **"Cookie-Editor" on the other laptop** → no install: point the user to
+  https://waseemnasir2k26.github.io/skynetlabs-cookie-share/unlock.html (or `unlock.html` in this folder):
+  drop file → password → copies Cookie-Editor JSON → open the site → Cookie-Editor → Import → Ctrl+V → Import → F5.
+
 ## Rules
 - Never ask for, print, or store the password. The user types it in Chrome only.
 - Never read, print, upload or commit a `.skcookie` file's contents. `.gitignore` blocks them.
