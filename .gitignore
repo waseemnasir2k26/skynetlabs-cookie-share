@@ -1,0 +1,4 @@
+# never commit a login
+*.skcookie
+cookies*.txt
+*.har

@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Skynet Cookie Export",
+  "version": "1.2.0",
+  "description": "Send a site's cookies to the Skynet Session Vault, save them as a file (encrypted, JSON or cookies.txt), or open a shared file to log in on another laptop. No network, no background.",
+  "permissions": [
+    "cookies",
+    "activeTab",
+    "nativeMessaging",
+    "downloads"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "action": {
+    "default_title": "Export this site's cookies (encrypted)",
+    "default_popup": "popup.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'none'; form-action 'none'"
+  },
+  "minimum_chrome_version": "116",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAjrtTCcz4AXaoB9vsfMQJDPKA/ckPdJP3C0k/GZpIU5dbUoTTW+5Y+SkigWOt2NPQFN6TUyzedW+EEw7M9L4EfGcLQiEM9/qxketPPvxNOfh3fmp9bgq8bgdi2rP8C9qfNds10MLhEF0AOmD1QS9CiWUNi2f1tez2STUhq3Rcg5R667ISSn+8MqLKdNfl0jjUiW5DI/7JjJVsgVQhB5Hd9EWIZCdpOYhe/M7HgmkNm8oxTM64sUfzDlE0Fq7YvJSTiOzqiA5O5xaI0MYJp6Wp8O7iZbZWiBbPtmS0nfTumX4reSxeFzW6WZJ3cQPcjJGBx2lK7kch2u3LUFFBm0cDEQIDAQAB"
+}

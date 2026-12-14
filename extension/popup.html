@@ -1,0 +1,33 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <h1>Cookie Export</h1>
+  <div id="site" class="site">…</div>
+  <label class="opt"><input type="radio" name="scope" value="domain" checked> <span id="scopeDomain">whole domain</span></label>
+  <label class="opt" id="hostRow"><input type="radio" name="scope" value="host"> <span id="scopeHost">this host only</span></label>
+
+  <div class="tabs">
+    <button id="tabVault" class="tab on" type="button">To my vault</button>
+    <button id="tabShare" class="tab" type="button">Encrypted file (share)</button>
+  </div>
+
+  <div id="paneVault">
+    <label class="row">Keep for
+      <select id="ttl"><option value="max" selected>until cookies expire</option><option value="30d">30 days</option><option value="7d">7 days</option><option value="24h">24 hours</option></select>
+    </label>
+    <button id="goVault" class="go">Send to vault</button>
+    <p class="foot">Goes straight into the Session Vault on this laptop, locked to your Windows account. No file is created. Claude Code can use it; it is useless on any other PC.</p>
+  </div>
+
+  <div id="paneShare" hidden>
+    <input id="pw1" type="text" placeholder="Pick a password (8+ characters)" autocomplete="off" spellcheck="false">
+    <button id="goShare" class="go">Save file</button>
+    <button id="showFile" class="link" type="button" hidden>Show file in folder</button>
+    <p class="foot">Saved to Downloads. Send the file to your other laptop, then there: this extension → <b>Open shared file</b> → same password.</p>
+  </div>
+
+  <div id="refBox" class="ref" hidden><span>Cookie ID</span><b id="ref"></b><button id="copy" type="button">Copy</button></div>
+  <div id="msg" class="msg"></div>
+  <button id="openFile" class="link" type="button">Open shared file… (log in this Chrome)</button>
+  <script src="popup.js"></script>
+</body></html>

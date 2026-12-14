@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Open shared cookie file</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body class="page">
+    <h1>Open shared cookie file</h1>
+    <p class="foot" style="margin-top: 0">
+      Logs this Chrome into the site from a file made with
+      <b>Cookie Export</b> (Encrypted file tab) on your other laptop, plus
+      the password you set there.
+    </p>
+
+    <label id="drop" class="drop" for="file"
+      >Drop the file here, or click to choose
+      <input
+        id="file"
+        type="file"
+        accept=".skcookie"
+        hidden
+      />
+    </label>
+
+    <div id="info" class="info" hidden></div>
+    <div id="pwBox">
+      <input
+        id="pw"
+        type="text" spellcheck="false"
+        placeholder="Password you picked on the other laptop"
+        autocomplete="off"
+      />
+    </div>
+    <button id="go" class="go" disabled>Log in this Chrome</button>
+    <div id="msg" class="msg"></div>
+    <p class="foot">
+      Cookies go only into this Chrome profile. Nothing is sent anywhere. Site
+      access is asked for once and removed right after.
+    </p>
+    <script src="import.js"></script>
+  </body>
+</html>
