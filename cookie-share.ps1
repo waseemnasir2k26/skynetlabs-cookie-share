@@ -16,6 +16,7 @@ param(
   [string]$Profile
 )
 $ErrorActionPreference = "Stop"
+trap { Write-Host "`n$($_.Exception.Message)`n" -ForegroundColor Red; exit 1 }  # plain message, no PowerShell noise
 $ExtId = "eapiegkfapmelepcmgbllooepmphpbmc"   # fixed by the manifest key, same on every laptop
 $Src = Join-Path $PSScriptRoot "extension"
 $Dest = Join-Path $env:LOCALAPPDATA "SkynetLabs-Cookie-Share\extension"
@@ -117,7 +118,7 @@ switch ($Action) {
     if (-not $File) {
       $f = Get-ChildItem (Join-Path $env:USERPROFILE "Downloads") -Filter *.skcookie -File -ErrorAction SilentlyContinue |
            Sort-Object LastWriteTime -Descending | Select-Object -First 1
-      if (-not $f) { throw "No .skcookie file in Downloads. Pass the path: .\cookie-share.ps1 open C:\path\file.skcookie" }
+      if (-not $f) { throw "No .skcookie file in Downloads. Put the file in Downloads, or drag it onto OPEN-COOKIE-FILE.cmd." }
       $File = $f.FullName
     }
     $File = (Resolve-Path $File).Path
