@@ -3,7 +3,17 @@
 Move a website login from one of your laptops to another. The login travels as a small encrypted file
 (AES-256-GCM, password-based). Without the password, the file is useless.
 
-## On every laptop, once
+## No Claude Code / no git? Use the download
+
+1. Download: https://github.com/waseemnasir2k26/skynetlabs-cookie-share/releases/latest/download/skynetlabs-cookie-share.zip
+2. Right-click the zip → **Extract All** → put the folder in Documents.
+3. Double-click **INSTALL.cmd** (Windows asks "Run anyway?" → More info → Run anyway).
+4. To log in from a file: double-click **OPEN-COOKIE-FILE.cmd** (or drop the file on it).
+
+No script allowed at all? Chrome → `chrome://extensions` → Developer mode ON → **Load unpacked** → pick the
+`extension` folder. Then extension → **Open shared file…** → drag the file in → password.
+
+## On every laptop, once (with Claude Code)
 
 ```
 git clone https://github.com/waseemnasir2k26/skynetlabs-cookie-share
